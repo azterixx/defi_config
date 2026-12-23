@@ -6,7 +6,7 @@ DIR="$HOME/.config/defi"
 launchctl bootout "gui/$(id -u)/local.defi.cmd-tab" 2>/dev/null
 [ -x "$DIR/macos-cmd-tab" ] && "$DIR/macos-cmd-tab" on
 rm -f "$HOME/Library/LaunchAgents/local.defi.cmd-tab.plist"
-pkill -f "$DIR/drag"
+pkill -f "$DIR/drag [0-9]"
 for name in hide-window show-hidden-windows; do
   link="$(brew --prefix)/bin/$name"
   [ "$(readlink "$link")" = "$DIR/$name" ] && rm "$link"
@@ -20,4 +20,4 @@ for name in drag hide-window show-hidden-windows macos-cmd-tab; do rm -f "$DIR/$
 
 if [ "${1:-}" = --defi ]; then brew uninstall --cask defi; fi
 echo "Done. Your Defi settings and their backups are still in $DIR."
-rm -f "$DIR/uninstall.sh"
+rm -f "$DIR/uninstall.sh" "$DIR/CLAUDE.md"

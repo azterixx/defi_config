@@ -63,7 +63,7 @@ main() {
     swiftc -O "$DIR/$name.swift" -o "$DIR/$name.new" & jobs+=($!)
   done
   for job in "${jobs[@]}"; do wait "$job" || stop "A script did not build. Nothing else was changed."; done
-  pkill -f "$DIR/drag" || true   # an older copy may still be listening
+  pkill -f "$DIR/drag [0-9]" || true   # an older copy may still be listening
   for name in $SCRIPTS; do mv "$DIR/$name.new" "$DIR/$name"; done
   # On Defi's PATH, so its shortcut list shows short names.
   for name in hide-window show-hidden-windows; do ln -sf "$DIR/$name" "$(brew --prefix)/bin/$name"; done
@@ -75,7 +75,7 @@ main() {
     echo "Your old Defi settings: $backup"
   fi
   cp "$from/config.toml" "$DIR/config.toml.new" && mv "$DIR/config.toml.new" "$DIR/config.toml"
-  cp "$from/uninstall.sh" "$DIR/"
+  cp "$from/uninstall.sh" "$from/CLAUDE.md" "$DIR/"
 
   # Three-finger drag and the four-finger Mission Control swipe off, so Defi gets those swipes.
   local domain

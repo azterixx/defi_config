@@ -34,7 +34,7 @@ What it changes on your Mac:
 | mod + H, mod + Shift + H | Hide a window, show the hidden windows |
 | mod + R, F, O, P | Resize, full width, Overview, pin left |
 | Command + Tab | Recent windows |
-| Front side mouse button + drag | Left/right = windows, up/down = desktops; a quick flick is enough. Works in the Overview too, after the first use since Defi started |
+| Front side mouse button + drag | Left/right = windows, straight up/down = desktops; a quick flick is enough. Works in the Overview too, after the first use since Defi started |
 | Back side mouse button | Overview |
 
 Trackpad: three fingers = windows, four fingers = Overview.
@@ -48,8 +48,19 @@ The side button is set for a Logitech G305. If yours does nothing, open Defi > S
 mouse5 = "spawn-sh ~/.config/defi/drag 4"
 ```
 
+## Ask Claude
+
+`CLAUDE.md` explains to Claude how everything here works. With [Claude Code](https://claude.com/claude-code):
+
+```
+cd ~/.config/defi && claude
+```
+
+Then just ask, for example "how do I move a window to another desktop?" or "my side button does nothing". Before you install, you can give Claude the link to this repo and ask what it will change.
+
 ## Files
 
+- `CLAUDE.md`: the guide for Claude, also good for people who want the details
 - `config.toml`: Defi settings
 - `drag.swift`: the side mouse button. It sends Defi the same finger touches as a trackpad swipe, through private macOS calls. If a macOS update breaks them, it makes plain jumps instead. It starts at the first press and stays until Defi quits; its last drags are in `$TMPDIR/defi-drag.log`
 - `hide-window.swift`, `show-hidden-windows.swift`: hide windows and bring them back
