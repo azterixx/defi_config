@@ -24,6 +24,8 @@ setting() { # [-currentHost] domain key type value
       echo "defaults ${host[*]-} delete $1 $2 || true" >> "$UNDO"
     fi
   fi
+  # macOS takes 0 and false for the same value and would keep the old type, so delete first.
+  defaults ${host[@]+"${host[@]}"} delete "$1" "$2" 2>/dev/null || true
   defaults ${host[@]+"${host[@]}"} write "$1" "$2" "$3" "$4"
 }
 
