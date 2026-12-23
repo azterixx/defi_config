@@ -88,7 +88,7 @@ It picks one of three ways at each press:
 
 The touches need a built-in or connected Apple trackpad. A Mac without one gets jumps.
 
-The direction is picked once per drag, in `follow()`. A drag changes the desktop only when it is clearly vertical: at least 40 pixels, and at least twice as far up or down as sideways. Everything else goes between windows. Without this rule Defi decides after about 24 pixels, and a slightly slanted drag throws all windows off the screen.
+Defi picks the direction itself, once per drag, after about 24 pixels. A slightly slanted drag can so change the desktop.
 
 At the next press `drag` stops by itself if no line in `config.toml` contains `defi/drag`. Its last 200 drags are in `$TMPDIR/defi-drag.log`.
 
@@ -168,7 +168,7 @@ pgrep -fl 'defi/drag|macos-cmd-tab'
 | The side button does nothing | Is it `mouse6` on this mouse? Mouse software (Logitech G HUB, BetterMouse and so on) may take the button first |
 | The drag jumps | See the table of ways above. Then: did macOS just update? |
 | The side button works, but not in the Overview | `pgrep -fl defi/drag` is empty: use the button once outside the Overview |
-| All windows fly up or down and are gone | Nothing is closed: the screen went to another desktop. mod + ↑ ↓ goes back, the Overview shows all. `defi-drag.log` says for each drag how far it went and whether it changed `desktops` or `windows` |
+| All windows fly up or down and are gone | Nothing is closed: the screen went to another desktop. mod + ↑ ↓ goes back, the Overview shows all. |
 | One window is on a new desktop above | It was probably dropped in the gap between two desktops in the Overview; that makes a new desktop, and no setting turns it off. Bring it back: `defi list-windows`, then `defi place-window <id> column current 1` with the Overview closed |
 | The screen stays between two desktops | Press and release the side button once. Then compare `$TMPDIR/defi-drag.log` with `defi trace \| grep scroll-pan`: each `begin` needs an `end` a few ms after the release. Both use seconds since boot |
 | Three fingers do nothing, or macOS reacts too | System Settings > Trackpad: "three finger drag" (in Accessibility > Pointer Control) and the four-finger Mission Control swipe must be off |

@@ -148,31 +148,18 @@ guard let presses, let moves else { print("no permission to read the mouse"); ex
 CGEvent.tapEnable(tap: moves, enable: false)
 
 /// Calls `step` with each movement until the button is released.
-/// The direction is picked once. Only a clearly vertical drag changes the desktop: a slanted one used to
-/// throw all windows up or down by accident.
 func follow(_ step: (CGVector) -> Void) {
     let began = Date(), deadline = began + 20
-    var steps = 0, travel = CGVector.zero, vertical: Bool?
+    var steps = 0
     (moved, released) = (.zero, false)
     CGEvent.tapEnable(tap: moves, enable: true)
     // Either sign of the release is enough: one of them can get lost.
     while held(), !released, Date() < deadline {
         CFRunLoopRunInMode(.defaultMode, 0.004, false)
-        guard moved != .zero else { continue }
-        var delta = moved
-        (moved, steps) = (.zero, steps + 1)
-        travel.dx += delta.dx
-        travel.dy += delta.dy
-        if vertical == nil {
-            if abs(travel.dy) >= 40, abs(travel.dy) >= 2 * abs(travel.dx) { vertical = true }
-            else if abs(travel.dx) >= 25, abs(travel.dy) < 2 * abs(travel.dx) { vertical = false }
-            else { continue }
-            delta = travel
-        }
-        step(vertical! ? CGVector(dx: 0, dy: delta.dy) : CGVector(dx: delta.dx, dy: 0))
+        if moved != .zero { step(moved); moved = .zero; steps += 1 }
     }
     CGEvent.tapEnable(tap: moves, enable: false)
-    note("drag \(String(format: "%.2f", -began.timeIntervalSinceNow)) s, \(steps) steps, moved \(Int(travel.dx)) \(Int(travel.dy)) \(vertical.map { $0 ? "desktops" : "windows" } ?? "nothing"), release event \(released), button still down \(held())")
+    note("drag \(String(format: "%.2f", -began.timeIntervalSinceNow)) s, \(steps) steps, release event \(released), button still down \(held())")
 }
 
 /// The last drags, in case one gets stuck: $TMPDIR/defi-drag.log
