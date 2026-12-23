@@ -27,12 +27,18 @@ mouse_follows_focus = true
 scroll_gesture_modifier = "none"
 focus_follows_mouse_delay_ms = 0
 mod_drag_moves_windows = true
+scroll_gesture_speed = 1.0
+scroll_gesture_snap = false
+overview_gesture_focuses_hovered = true
 
 [decorations.borders]
-width = 2
+width = 2.0
 enabled = true
-inactive_dim = 0.1000000000000002
+inactive_dim = 0.10000000000000021
 inactive_enabled = false
+color = "#B200FF00"
+placement = "inside"
+capture_enabled = false
 
 # mouse6 = front side button: hold and drag left/right = windows, up/down = desktops
 [keys]
@@ -51,6 +57,7 @@ cmd-tab = "recent-windows next"
 cmd-shift-tab = "recent-windows previous"
 mod-cmd-leftbracket = "consume-or-expel-window left"
 mod-cmd-rightbracket = "consume-or-expel-window right"
+mouseback = "toggle-overview"
 
 [menu_bar]
 workspace_style = "name"
@@ -58,3 +65,8 @@ indicator = "dot"
 inactive_style = "filled"
 equal_width = true
 show = "all"
+
+[overview]
+free_scroll = false
+pinch_zoom = true
+zoom = 0.5

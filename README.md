@@ -27,14 +27,16 @@ The script saves your old `config.toml` as a backup.
 | mod + H, mod + Shift + H | Hide a window, show the hidden windows |
 | mod + R, F, O, P | Resize, full width, Overview, pin left |
 | Command + Tab | Recent windows |
-| Side mouse button + drag | Left/right = windows, up/down = desktops |
+| Front side mouse button + drag | Left/right = windows, up/down = desktops; a quick flick is enough |
+| Back side mouse button | Overview |
 
 Trackpad: three fingers = windows, four fingers = Overview.
+The macOS top bar is hidden; move the pointer to the top edge to see it.
 
 ## Files
 
 - `config.toml`: Defi settings
-- `drag.swift`: the side mouse button
+- `drag.swift`: the side mouse button. It sends Defi the same finger touches as a trackpad swipe, through private macOS calls. If a macOS update breaks them, it makes plain jumps instead
 - `hide-window.swift`, `show-hidden-windows.swift`: hide windows and bring them back
 - `macos-cmd-tab.swift`: turns the macOS Command+Tab off while Defi runs
 
@@ -47,4 +49,4 @@ rm "$(brew --prefix)"/bin/{hide-window,show-hidden-windows}
 brew uninstall --cask defi
 ```
 
-Then turn the four-finger swipe back on in System Settings > Trackpad.
+Then turn the four-finger swipe back on in System Settings > Trackpad, and the top bar in System Settings (search for "menu bar").

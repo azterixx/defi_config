@@ -43,5 +43,8 @@ defaults -currentHost write -g com.apple.trackpad.threeFingerDragGesture -bool f
 defaults -currentHost write -g com.apple.trackpad.fourFingerVertSwipeGesture -int 0
 /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || true
 
+# The top bar hides itself; move the pointer to the top edge to see it.
+osascript -e 'tell application "System Events" to set autohide menu bar of dock preferences to true' || true
+
 open -a Defi
 echo "Done. Allow Defi in System Settings > Privacy & Security > Accessibility and Screen Recording."
