@@ -1,8 +1,10 @@
 import AppKit
 import IOKit
 
-// Started by Defi (spawn-sh) when a mouse button goes down; lives until the button is released.
-// Drag left/right -> windows, up/down -> desktops. Content follows the hand, a flick goes one further.
+// Hold a mouse button and drag: left/right -> windows, up/down -> desktops, and the same in the Overview.
+// Content follows the hand, a flick goes one further.
+// Defi starts it (spawn-sh) at the first press. It then stays until Defi quits and hears the button itself,
+// because an open Overview starts no scripts. Later starts see the first one and leave.
 // The mouse plays the trackpad: it sends Defi the same finger touches as a real swipe (private macOS calls).
 // If a macOS update breaks them, or Defi swipes with another modifier, each drag makes plain jumps instead.
 // Usage: drag <button> [speed]    G305: 5 = front side button, 3 = back one
@@ -11,15 +13,19 @@ let args = CommandLine.arguments
 let button = CGMouseButton(rawValue: args.count > 1 ? UInt32(args[1]) ?? 5 : 5)!
 let speed = args.count > 2 ? Double(args[2]) ?? 1.5 : 1.5   // 1 = windows move exactly as far as the mouse
 
+let lock = open(NSTemporaryDirectory() + "defi-drag-\(button.rawValue).lock", O_CREAT | O_RDWR | O_CLOEXEC, 0o600)
+if flock(lock, LOCK_EX | LOCK_NB) != 0 { exit(0) }
+
+func config() -> [Substring] {
+    ((try? String(contentsOfFile: NSHomeDirectory() + "/.config/defi/config.toml", encoding: .utf8)) ?? "").split(separator: "\n")
+}
 func setting(_ key: String) -> String? {
-    let text = (try? String(contentsOfFile: NSHomeDirectory() + "/.config/defi/config.toml", encoding: .utf8)) ?? ""
-    return text.split(separator: "\n").first { $0.hasPrefix(key + " ") || $0.hasPrefix(key + "=") }?
+    return config().first { $0.hasPrefix(key + " ") || $0.hasPrefix(key + "=") }?
         .split(separator: "=", maxSplits: 1).last?.trimmingCharacters(in: CharacterSet(charactersIn: " \""))
 }
-let fingers = Int(setting("scroll_gesture_fingers") ?? "2") ?? 2
-let modifier = setting("scroll_gesture_modifier")
-let flags: CGEventFlags = modifier == "none" ? [] : [.maskControl, .maskAlternate]
-let start = CGEvent(source: nil)?.location ?? .zero
+// Read again at each press, so changes in Defi's settings count at once.
+var fingers = 2, modifier: String?, start = CGPoint.zero
+var flags: CGEventFlags { modifier == "none" ? [] : [.maskControl, .maskAlternate] }
 func held() -> Bool { CGEventSource.buttonState(.hidSystemState, button: button) }
 
 func defi(_ command: String...) {
@@ -71,12 +77,12 @@ struct Fingers {
     }
 
     /// x and y are shares of the trackpad's size, y going down.
-    func event(x: Double, y: Double, down: Bool) -> CGEvent? {
+    func event(x: Double, y: Double, down: Bool, count: Int? = nil) -> CGEvent? {
         let now = mach_absolute_time(), on: UInt8 = down ? 1 : 0
         guard let event = CGEvent(source: nil),
               let hand = hand(nil, now, 3, 0, 0, 7, 0, x, y, 0, 0, 0, on, on, 0)?.takeRetainedValue() else { return nil }
         setInteger(hand, 0xB0016, 1)   // a collection of fingers
-        for i in 0..<fingers {
+        for i in 0..<(count ?? fingers) {
             guard let one = finger(nil, now, UInt32(i + 1), UInt32(i + 2), 7,
                                    x + 0.02 * Double(i), y, 0, 0.5, 0, on, on, 0)?.takeRetainedValue() else { return nil }
             append(hand, one, 0)
@@ -114,63 +120,119 @@ func scroll(_ phase: Int64, _ dx: Double = 0, _ dy: Double = 0) {
 }
 
 // The mouse's own movement, not the pointer's place: a drag goes on at the edge of the screen.
-var moved = CGVector.zero
-let moves = [CGEventType.mouseMoved, .leftMouseDragged, .otherMouseDragged].reduce(CGEventMask(0)) { $0 | 1 << $1.rawValue }
-let tap = CGEvent.tapCreate(tap: .cghidEventTap, place: .headInsertEventTap, options: .listenOnly, eventsOfInterest: moves,
-    callback: { _, _, event, _ in
+var moved = CGVector.zero, pressed = false, released = false
+func listen(_ types: [CGEventType], _ callback: @escaping CGEventTapCallBack) -> CFMachPort? {
+    guard let tap = CGEvent.tapCreate(tap: .cghidEventTap, place: .headInsertEventTap, options: .listenOnly,
+        eventsOfInterest: types.reduce(0) { $0 | 1 << $1.rawValue }, callback: callback, userInfo: nil) else { return nil }
+    CFRunLoopAddSource(CFRunLoopGetMain(), CFMachPortCreateRunLoopSource(nil, tap, 0), .commonModes)
+    return tap
+}
+var presses: CFMachPort?
+presses = listen([.otherMouseDown, .otherMouseUp]) { _, type, event, _ in
+    if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+        if let presses { CGEvent.tapEnable(tap: presses, enable: true) }
+    } else if event.getIntegerValueField(.mouseEventButtonNumber) != Int64(button.rawValue) {
+    } else if type == .otherMouseUp { released = true
+    } else if event.flags.isDisjoint(with: [.maskControl, .maskAlternate, .maskCommand, .maskShift]) { pressed = true }
+    return Unmanaged.passUnretained(event)
+}
+// On only during a drag: a mouse moves up to a thousand times a second.
+let moves = listen([.mouseMoved, .leftMouseDragged, .otherMouseDragged]) { _, type, event, _ in
+    if type != .tapDisabledByTimeout, type != .tapDisabledByUserInput {
         moved.dx += event.getDoubleValueField(.mouseEventDeltaX)
         moved.dy += event.getDoubleValueField(.mouseEventDeltaY)
-        return Unmanaged.passUnretained(event)
-    }, userInfo: nil)
-if let tap { CFRunLoopAddSource(CFRunLoopGetMain(), CFMachPortCreateRunLoopSource(nil, tap, 0), .commonModes) }
+    }
+    return Unmanaged.passUnretained(event)
+}
+guard let presses, let moves else { print("no permission to read the mouse"); exit(1) }
+CGEvent.tapEnable(tap: moves, enable: false)
 
 /// Calls `step` with each movement until the button is released.
 func follow(_ step: (CGVector) -> Void) {
-    let deadline = Date(timeIntervalSinceNow: 20)
-    var place = start
-    while held(), Date() < deadline {
+    let began = Date(), deadline = began + 20
+    var steps = 0
+    (moved, released) = (.zero, false)
+    CGEvent.tapEnable(tap: moves, enable: true)
+    // Either sign of the release is enough: one of them can get lost.
+    while held(), !released, Date() < deadline {
         CFRunLoopRunInMode(.defaultMode, 0.004, false)
-        if tap == nil {
-            let now = CGEvent(source: nil)?.location ?? place
-            moved = CGVector(dx: now.x - place.x, dy: now.y - place.y)
-            place = now
+        if moved != .zero { step(moved); moved = .zero; steps += 1 }
+    }
+    CGEvent.tapEnable(tap: moves, enable: false)
+    note("drag \(String(format: "%.2f", -began.timeIntervalSinceNow)) s, \(steps) steps, release event \(released), button still down \(held())")
+}
+
+/// The last drags, in case one gets stuck: $TMPDIR/defi-drag.log
+func note(_ text: String) {
+    let path = NSTemporaryDirectory() + "defi-drag.log"
+    let old = ((try? String(contentsOfFile: path, encoding: .utf8)) ?? "").split(separator: "\n").suffix(200)
+    let uptime = String(format: "%.3f", Double(clock_gettime_nsec_np(CLOCK_UPTIME_RAW)) / 1e9)
+    try? (old + ["\(uptime) \(text)"]).joined(separator: "\n").write(toFile: path, atomically: true, encoding: .utf8)
+}
+
+let trackpad = Fingers()
+
+func drag() {
+    fingers = Int(setting("scroll_gesture_fingers") ?? "2") ?? 2
+    modifier = setting("scroll_gesture_modifier")
+    start = CGEvent(source: nil)?.location ?? .zero
+    var display = CGMainDisplayID(), count: UInt32 = 0
+    CGGetDisplaysWithPoint(start, 1, &display, &count)
+    // Defi moves the strip one screen width per 1,500 scroll points, on both axes alike.
+    let points = 1_500 / CGDisplayBounds(display).width * speed
+
+    if modifier == nil || modifier == "none", fingers >= 3, let trackpad, trackpad.work {
+        // Defi counts 3,000 points per trackpad width, and turns the direction around without natural scrolling.
+        let natural = UserDefaults.standard.object(forKey: "com.apple.swipescrolldirection") as? Bool ?? true
+        let share = points / 3_000 * (natural ? 1 : -1), aspect = 215.0 / 351.0
+        var x = 0.5, y = 0.5
+        trackpad.event(x: x, y: y, down: true)?.post(tap: .cghidEventTap)
+        follow {
+            x += $0.dx * share
+            y += $0.dy * share / aspect
+            trackpad.event(x: x, y: y, down: true)?.post(tap: .cghidEventTap)
         }
-        if moved != .zero { step(moved); moved = .zero }
+        trackpad.event(x: x, y: y, down: false)?.post(tap: .cghidEventTap)
+        // If Defi missed that, one finger left for over 0.12 s ends the swipe too. Otherwise it ignores this.
+        for wait in [0.02, 0.15] {
+            let until = Date(timeIntervalSinceNow: wait)
+            while !pressed, Date() < until { CFRunLoopRunInMode(.defaultMode, 0.01, true) }
+            if pressed { return }
+            trackpad.event(x: x, y: y, down: true, count: 1)?.post(tap: .cghidEventTap)
+        }
+        trackpad.event(x: x, y: y, down: false, count: 1)?.post(tap: .cghidEventTap)
+    } else if modifier == nil, fingers == 2 {
+        scroll(1)
+        follow { scroll(2, $0.dx * points, $0.dy * points) }
+        scroll(4)
+    } else {
+        var travel = CGVector.zero, horizontal: Bool?   // locked at the first jump
+        follow {
+            travel.dx += $0.dx
+            travel.dy += $0.dy
+            let sideways = horizontal ?? (abs(travel.dx) >= abs(travel.dy))
+            let distance = sideways ? travel.dx : travel.dy
+            guard abs(distance) >= (horizontal == nil ? 35 : 300) else { return }
+            horizontal = sideways
+            if sideways { defi("focus-column", distance < 0 ? "right" : "left") }
+            else { defi("focus-workspace", distance < 0 ? "down" : "up") }
+            travel = .zero
+        }
     }
 }
 
-var display = CGMainDisplayID(), count: UInt32 = 0
-CGGetDisplaysWithPoint(start, 1, &display, &count)
-// Defi moves the strip one screen width per 1,500 scroll points, on both axes alike.
-let points = 1_500 / CGDisplayBounds(display).width * speed
+guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: "com.qeude.defi").first else { exit(0) }
+let quit = DispatchSource.makeProcessSource(identifier: app.processIdentifier, eventMask: .exit, queue: .main)
+quit.setEventHandler { exit(0) }
+quit.resume()
 
-if modifier == nil || modifier == "none", fingers >= 3, let trackpad = Fingers(), trackpad.work {
-    // Defi counts 3,000 points per trackpad width, and turns the direction around without natural scrolling.
-    let natural = UserDefaults.standard.object(forKey: "com.apple.swipescrolldirection") as? Bool ?? true
-    let share = points / 3_000 * (natural ? 1 : -1), aspect = 215.0 / 351.0
-    var x = 0.5, y = 0.5
-    trackpad.event(x: x, y: y, down: true)?.post(tap: .cghidEventTap)
-    follow {
-        x += $0.dx * share
-        y += $0.dy * share / aspect
-        trackpad.event(x: x, y: y, down: true)?.post(tap: .cghidEventTap)
+pressed = held()   // the press that started us
+while true {
+    if pressed {
+        pressed = false
+        // Removed from Defi's shortcuts: the button is free again.
+        guard config().contains(where: { !$0.hasPrefix("#") && $0.contains("defi/drag") }) else { exit(0) }
+        drag()
     }
-    trackpad.event(x: x, y: y, down: false)?.post(tap: .cghidEventTap)
-} else if modifier == nil, fingers == 2 {
-    scroll(1)
-    follow { scroll(2, $0.dx * points, $0.dy * points) }
-    scroll(4)
-} else {
-    var travel = CGVector.zero, horizontal: Bool?   // locked at the first jump
-    follow {
-        travel.dx += $0.dx
-        travel.dy += $0.dy
-        let sideways = horizontal ?? (abs(travel.dx) >= abs(travel.dy))
-        let distance = sideways ? travel.dx : travel.dy
-        guard abs(distance) >= (horizontal == nil ? 35 : 300) else { return }
-        horizontal = sideways
-        if sideways { defi("focus-column", distance < 0 ? "right" : "left") }
-        else { defi("focus-workspace", distance < 0 ? "down" : "up") }
-        travel = .zero
-    }
+    CFRunLoopRunInMode(.defaultMode, 3_600, true)
 }

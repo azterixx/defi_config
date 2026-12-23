@@ -27,7 +27,7 @@ The script saves your old `config.toml` as a backup.
 | mod + H, mod + Shift + H | Hide a window, show the hidden windows |
 | mod + R, F, O, P | Resize, full width, Overview, pin left |
 | Command + Tab | Recent windows |
-| Front side mouse button + drag | Left/right = windows, up/down = desktops; a quick flick is enough |
+| Front side mouse button + drag | Left/right = windows, up/down = desktops; a quick flick is enough. Works in the Overview too, after the first use since Defi started |
 | Back side mouse button | Overview |
 
 Trackpad: three fingers = windows, four fingers = Overview.
@@ -36,7 +36,7 @@ The macOS top bar is hidden; move the pointer to the top edge to see it.
 ## Files
 
 - `config.toml`: Defi settings
-- `drag.swift`: the side mouse button. It sends Defi the same finger touches as a trackpad swipe, through private macOS calls. If a macOS update breaks them, it makes plain jumps instead
+- `drag.swift`: the side mouse button. It sends Defi the same finger touches as a trackpad swipe, through private macOS calls. If a macOS update breaks them, it makes plain jumps instead. It starts at the first press and stays until Defi quits; its last drags are in `$TMPDIR/defi-drag.log`
 - `hide-window.swift`, `show-hidden-windows.swift`: hide windows and bring them back
 - `macos-cmd-tab.swift`: turns the macOS Command+Tab off while Defi runs
 

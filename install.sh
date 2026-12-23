@@ -12,6 +12,7 @@ command -v swiftc >/dev/null || { echo "Run this first: xcode-select --install";
 mkdir -p "$DIR" "$HOME/Library/LaunchAgents"
 [ -f "$DIR/config.toml" ] && cp "$DIR/config.toml" "$DIR/config.toml.backup-$(date +%Y%m%d-%H%M%S)"
 
+pkill -f "$DIR/drag" || true   # an older copy may still be listening
 for name in drag hide-window show-hidden-windows macos-cmd-tab; do
   cp "$name.swift" "$DIR/"
   swiftc -O "$DIR/$name.swift" -o "$DIR/$name"
