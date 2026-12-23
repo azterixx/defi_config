@@ -1,0 +1,60 @@
+disabled_keys = ["mod-cmd-h", "mod-cmd-i", "mod-cmd-j", "mod-cmd-k", "mod-cmd-l", "mod-cmd-pagedown", "mod-cmd-pageup", "mod-cmd-u", "mod-grave", "mod-h", "mod-i", "mod-j", "mod-k", "mod-l", "mod-leftbracket", "mod-pagedown", "mod-pageup", "mod-period", "mod-quote", "mod-return", "mod-rightbracket", "mod-s", "mod-semicolon", "mod-shift-cmd-h", "mod-shift-cmd-j", "mod-shift-cmd-k", "mod-shift-cmd-l", "mod-shift-comma", "mod-shift-grave", "mod-shift-i", "mod-shift-j", "mod-shift-k", "mod-shift-l", "mod-shift-p", "mod-shift-period", "mod-shift-s", "mod-shift-tab", "mod-shift-u", "mod-shift-v", "mod-tab", "mod-u", "mod-v"]
+[layout]
+default_column_width = 0.5
+preset_column_widths = [0.33, 0.5, 0.66, 1.0]
+gaps = 6
+center_focused_column = "never"
+default_column_display = "normal"
+always_center_single_column = true
+
+[layout.monitors."Built-in Retina Display"]
+default_column_width = 1.0
+preset_column_widths = [0.5, 1.0]
+
+[animation]
+stiffness = 1200
+enabled = true
+
+[input]
+# Three fingers move the strip, four fingers open the Overview (macOS Mission Control swipe is off)
+scroll_gestures = true
+scroll_gesture_fingers = 3
+overview_gesture = true
+overview_gesture_fingers = 4
+focus_follows_mouse = false
+haptics = true
+mouse_follows_focus = true
+scroll_gesture_modifier = "none"
+focus_follows_mouse_delay_ms = 0
+mod_drag_moves_windows = true
+
+[decorations.borders]
+width = 2
+enabled = true
+inactive_dim = 0.1000000000000002
+inactive_enabled = false
+
+# mouse6 = front side button: hold and drag left/right = windows, up/down = desktops
+[keys]
+mouse6 = "spawn-sh ~/.config/defi/drag 5"
+mod-up = "focus-window-or-workspace up"
+mod-down = "focus-window-or-workspace down"
+mod-cmd-up = "move-column-to-workspace up"
+mod-cmd-down = "move-column-to-workspace down"
+mod-a = "focus-column first"
+mod-e = "focus-column last"
+mod-cmd-a = "move-column first"
+mod-cmd-e = "move-column last"
+mod-h = "spawn-sh hide-window"
+mod-shift-h = "spawn-sh show-hidden-windows"
+cmd-tab = "recent-windows next"
+cmd-shift-tab = "recent-windows previous"
+mod-cmd-leftbracket = "consume-or-expel-window left"
+mod-cmd-rightbracket = "consume-or-expel-window right"
+
+[menu_bar]
+workspace_style = "name"
+indicator = "dot"
+inactive_style = "filled"
+equal_width = true
+show = "all"
