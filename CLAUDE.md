@@ -35,7 +35,7 @@ So left and right go between windows, up and down go through a stack and then to
 | mod + F | `maximize-column` | full width and back |
 | mod + C | `center-column` | center the window |
 | mod + P | `pin-column left` | keep a window at the left edge |
-| mod + O | `toggle-overview` | Overview |
+| mod + O, Control + ↑ | `toggle-overview` | Overview |
 | mod + H | `spawn-sh hide-window` | hide the window (goes to the Dock) |
 | mod + Shift + H | `spawn-sh show-hidden-windows` | list of hidden windows; arrows and Enter, a number, or a click brings one back |
 | Cmd + Tab, Cmd + Shift + Tab | `recent-windows next/previous` | recent windows |
@@ -94,7 +94,7 @@ At the next press `drag` stops by itself if no line in `config.toml` contains `d
 
 ### `macos-cmd-tab watch`
 
-- Turns the macOS Command+Tab off while Defi runs, and on when Defi is closed. Without this both switchers react and the focus jumps back.
+- Turns the macOS Command+Tab and Mission Control on Control+↑ off while Defi runs, and on when Defi is closed. Without this both switchers react and the focus jumps back, and Control+↑ opens Mission Control, not the Overview.
 - Keeps the top bar visible on a MacBook's own screen, while macOS hides it on other screens. macOS has only one setting for all screens, so this uses a private call per display.
 
 `macos-cmd-tab` alone prints the state, `on` and `off` set it by hand.

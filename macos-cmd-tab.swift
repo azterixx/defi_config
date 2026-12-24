@@ -1,4 +1,4 @@
-// The macOS Command+Tab switcher (system shortcuts 1 and 2). macos-cmd-tab [on|off|watch]
+// The macOS Command+Tab switcher (system shortcuts 1 and 2) and Mission Control on Control+Up (32). macos-cmd-tab [on|off|watch]
 // watch: off while Defi runs, on when it is closed. It also keeps the top bar visible on the MacBook's own
 // screen while macOS hides it on the others (macOS has only one setting for all screens).
 import AppKit
@@ -9,7 +9,7 @@ let h = dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", 
 guard let s = dlsym(h, "CGSSetSymbolicHotKeyEnabled") ?? dlsym(h, "SLSSetSymbolicHotKeyEnabled"),
   let g = dlsym(h, "CGSIsSymbolicHotKeyEnabled") ?? dlsym(h, "SLSIsSymbolicHotKeyEnabled") else { print("not available"); exit(1) }
 let set = unsafeBitCast(s, to: SetF.self), get = unsafeBitCast(g, to: GetF.self)
-func turn(_ on: Bool) { for k in [1, 2] as [Int32] where get(k) != on { _ = set(k, on) } }
+func turn(_ on: Bool) { for k in [1, 2, 32] as [Int32] where get(k) != on { _ = set(k, on) } }
 func show() { print("macOS switcher:", get(1) && get(2) ? "on" : "off") }
 
 typealias BarF = @convention(c) (Int32, UInt32, Bool) -> Int32

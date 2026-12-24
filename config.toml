@@ -58,6 +58,7 @@ cmd-shift-tab = "recent-windows previous"
 mod-cmd-leftbracket = "consume-or-expel-window left"
 mod-cmd-rightbracket = "consume-or-expel-window right"
 mouseback = "toggle-overview"
+ctrl-up = "toggle-overview"
 
 [menu_bar]
 workspace_style = "name"

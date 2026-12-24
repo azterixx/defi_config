@@ -35,7 +35,7 @@ What it changes on your Mac:
 | mod + R, F, O, P | Resize, full width, Overview, pin left |
 | Command + Tab | Recent windows |
 | Front side mouse button + drag | Left/right = windows, up/down = desktops; a quick flick is enough. Works in the Overview too, after the first use since Defi started |
-| Back side mouse button | Overview |
+| Back side mouse button, Control + ↑ | Overview |
 
 Trackpad: three fingers = windows, four fingers = Overview.
 The macOS top bar is always visible on the MacBook screen and hidden on other screens; move the pointer to the top edge to see it there.
@@ -64,7 +64,7 @@ Then just ask, for example "how do I move a window to another desktop?" or "my s
 - `config.toml`: Defi settings
 - `drag.swift`: the side mouse button. It sends Defi the same finger touches as a trackpad swipe, through private macOS calls. If a macOS update breaks them, it makes plain jumps instead. It starts at the first press and stays until Defi quits; its last drags are in `$TMPDIR/defi-drag.log`
 - `hide-window.swift`, `show-hidden-windows.swift`: hide windows and bring them back
-- `macos-cmd-tab.swift`: turns the macOS Command+Tab off while Defi runs, and keeps the top bar on the MacBook screen
+- `macos-cmd-tab.swift`: turns the macOS Command+Tab and Mission Control on Control+↑ off while Defi runs, and keeps the top bar on the MacBook screen
 
 ## Remove
 
