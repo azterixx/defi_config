@@ -61,6 +61,7 @@ mouseback = "toggle-overview"
 ctrl-up = "toggle-overview"
 mod-shift-equal = "set-window-height +10%"
 mod-shift-minus = "set-window-height -10%"
+ctrl-down = "toggle-overview"
 
 [menu_bar]
 workspace_style = "name"
