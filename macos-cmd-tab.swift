@@ -21,6 +21,18 @@ func showBar(_ on: Bool = true) {
   guard let connection, let setBar else { return }
   for id in ids.prefix(Int(count)) where CGDisplayIsBuiltin(id) != 0 { _ = setBar(connection(), id, on) }
 }
+func barHidden() -> Bool {
+  var ids = [CGDirectDisplayID](repeating: 0, count: 16), count: UInt32 = 0
+  CGGetActiveDisplayList(16, &ids, &count)
+  guard let id = ids.prefix(Int(count)).first(where: { CGDisplayIsBuiltin($0) != 0 }),
+    let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] else { return false }
+  let screen = CGDisplayBounds(id)
+  return !windows.contains {
+    guard $0["kCGWindowOwnerName"] as? String == "Window Server", $0["kCGWindowLayer"] as? Int == 24,
+      let b = $0["kCGWindowBounds"], let r = CGRect(dictionaryRepresentation: b as! CFDictionary) else { return false }
+    return r.origin == screen.origin && r.width == screen.width
+  }
+}
 
 switch CommandLine.arguments.dropFirst().first {
 case "on": turn(true); show()
@@ -37,6 +49,19 @@ case "watch":
   for name in [NSWorkspace.didWakeNotification, NSWorkspace.screensDidWakeNotification] {
     NSWorkspace.shared.notificationCenter.addObserver(forName: name, object: nil, queue: .main) { _ in again() }
   }
+  // macOS can also drop it without any of these events, so look at the bar itself. Two tries, then wait until
+  // it is back: a full-screen app hides the bar on purpose.
+  var tries = 0
+  let check = Timer(timeInterval: 5, repeats: true) { _ in
+    guard barHidden() else { tries = 0; return }
+    guard tries < 2 else { return }
+    tries += 1
+    print(Date(), "top bar was hidden, try", tries)
+    if tries == 2 { showBar(false) }
+    showBar()
+  }
+  check.tolerance = 1
+  RunLoop.main.add(check, forMode: .common)
   signal(SIGTERM, SIG_IGN)
   let term = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main); term.setEventHandler { turn(true); showBar(false); exit(0) }; term.resume()
   withExtendedLifetime(seen) { RunLoop.main.run() }

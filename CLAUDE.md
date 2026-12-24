@@ -96,7 +96,7 @@ At the next press `drag` stops by itself if no line in `config.toml` contains `d
 ### `macos-cmd-tab watch`
 
 - Turns the macOS Command+Tab, Mission Control on Control+↑ and App Exposé on Control+↓ off while Defi runs, and on when Defi is closed. Without this both switchers react and the focus jumps back, and Control+↑ opens Mission Control, not the Overview.
-- Keeps the top bar visible on a MacBook's own screen, while macOS hides it on other screens. macOS has only one setting for all screens, so this uses a private call per display.
+- Keeps the top bar visible on a MacBook's own screen, while macOS hides it on other screens. macOS has only one setting for all screens, so this uses a private call per display. macOS sometimes drops it without a wake or monitor event, so the helper also checks the bar every 5 seconds and sets it again (two tries, then it waits, because full-screen apps hide the bar on purpose).
 
 `macos-cmd-tab` alone prints the state, `on` and `off` set it by hand.
 
