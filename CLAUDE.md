@@ -32,6 +32,7 @@ So left and right go between windows, up and down go through a stack and then to
 | mod + Cmd + [ ] | `consume-or-expel-window left/right` | join a stack, or leave it |
 | mod + W | `toggle-column-tabbed-display` | show a stack as tabs |
 | mod + R or =, mod + - | `cycle-width next/previous` | next / previous width |
+| mod + Shift + =, mod + Shift + - | `set-window-height +10%/-10%` | taller / shorter window, only in a stack (⇧ points up = height) |
 | mod + F | `maximize-column` | full width and back |
 | mod + C | `center-column` | center the window |
 | mod + P | `pin-column left` | keep a window at the left edge |

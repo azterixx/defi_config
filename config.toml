@@ -59,6 +59,8 @@ mod-cmd-leftbracket = "consume-or-expel-window left"
 mod-cmd-rightbracket = "consume-or-expel-window right"
 mouseback = "toggle-overview"
 ctrl-up = "toggle-overview"
+mod-shift-equal = "set-window-height +10%"
+mod-shift-minus = "set-window-height -10%"
 
 [menu_bar]
 workspace_style = "name"

@@ -33,6 +33,7 @@ What it changes on your Mac:
 | mod + A / E | First / last window |
 | mod + H, mod + Shift + H | Hide a window, show the hidden windows |
 | mod + R, F, O, P | Resize, full width, Overview, pin left |
+| mod + Shift + = / - | Taller / shorter window, only in a stack |
 | Command + Tab | Recent windows |
 | Front side mouse button + drag | Left/right = windows, up/down = desktops; a quick flick is enough. Works in the Overview too, after the first use since Defi started |
 | Back side mouse button, Control + ↑ | Overview |
